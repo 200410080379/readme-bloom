@@ -1,0 +1,1877 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>ReadmeBloom · Particle GIFs for your README</title>
+  <meta property="og:title" content="ReadmeBloom · Particle GIFs for your README" />
+  <meta property="og:description" content="Turn your project name or logo into a three-second GIF. One HTML file, fully offline." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://200410080379.github.io/readme-bloom/examples/social-preview.png" />
+  <meta property="og:image:alt" content="Three ReadmeBloom examples with blue, orange, and mint particles" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta
+    name="description"
+    content="Turn a project name or logo into a looping particle GIF for a GitHub README. Runs entirely in your browser."
+  />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' fill='%23523ee4' rx='8'/%3E%3Cpath fill='white' d='M18 3Q18 18 33 18Q18 18 18 33Q18 18 3 18Q18 18 18 3'/%3E%3C/svg%3E"
+  />
+  <style>
+    :root {
+      --ink: #151523;
+      --muted: #6c6c7d;
+      --bg: #f5f5f7;
+      --line: #dedee7;
+      --accent: #523ee4;
+      --pale: #f0eeff;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font:
+        14px/1.45 -apple-system,
+        BlinkMacSystemFont,
+        "Helvetica Neue",
+        "PingFang SC",
+        Arial,
+        sans-serif;
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-weight: 560;
+      transition: 0.14s;
+    }
+    button:hover:not(:disabled) {
+      border-color: #9389fe;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #9e96ff;
+      outline-offset: 3px;
+    }
+    button:disabled {
+      cursor: progress;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #e4e4eb;
+    }
+    nav,
+    main {
+      width: calc(100% - 88px);
+      max-width: 1200px;
+      margin: auto;
+    }
+    nav,
+    .brand,
+    .tools,
+    .spread,
+    .fields,
+    .playback,
+    .chips,
+    .go,
+    .tiny,
+    .pair {
+      display: flex;
+      align-items: center;
+    }
+    nav,
+    .spread {
+      justify-content: space-between;
+    }
+    nav {
+      height: 72px;
+    }
+    .brand {
+      gap: 11px;
+      font-size: 24px;
+      font-weight: 780;
+      letter-spacing: -1.15px;
+    }
+    .brand svg {
+      width: 32px;
+      height: 32px;
+    }
+    .tools {
+      gap: 23px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .tiny {
+      gap: 8px;
+    }
+    .tiny:before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: #14a78d;
+      border-radius: 50%;
+    }
+    #lang {
+      background: white;
+      font-size: 12px;
+      color: var(--ink);
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 20px;
+    }
+    .title {
+      margin: 36px 0 25px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    h1 {
+      font-size: clamp(27px, 2.7vw, 40px);
+      letter-spacing: -1.4px;
+      margin: 0;
+      line-height: 1.24;
+      font-weight: 730;
+    }
+    p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 336px;
+      align-items: start;
+      gap: 22px;
+    }
+    .preview {
+      background: #0b0c18;
+      border-radius: 19px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 7px 30px #14152a0d;
+    }
+    .preview.over {
+      outline: 4px solid #6856ff;
+    }
+    .preview.over:after {
+      content: attr(data-drop);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: #1d174bbd;
+      font-size: 21px;
+    }
+    .preview canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16/9;
+      cursor: pointer;
+    }
+    .flag {
+      position: absolute;
+      color: #e4ecff;
+      top: 18px;
+      left: 22px;
+      font:
+        11px "SFMono-Regular",
+        Menlo,
+        monospace;
+      letter-spacing: 1.2px;
+      pointer-events: none;
+    }
+    .flag:before {
+      content: "";
+      display: inline-block;
+      height: 7px;
+      width: 7px;
+      border-radius: 50%;
+      background: #acfae0;
+      margin-right: 8px;
+      box-shadow: 0 0 14px #75ffd8;
+    }
+    .playback {
+      height: 58px;
+      padding: 0 20px;
+      gap: 14px;
+      background: #131526;
+      color: #e8ecff;
+      border-top: 1px solid #272838;
+    }
+    .playback button {
+      width: 32px;
+      height: 32px;
+      background: #ffffff11;
+      color: white;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ffffff24;
+      border-radius: 50%;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .playback svg {
+      height: 14px;
+      width: 14px;
+    }
+    .time,
+    .digits {
+      font:
+        12px SFMono-Regular,
+        Menlo,
+        monospace;
+      white-space: nowrap;
+    }
+    .time {
+      font-size: 11px;
+    }
+    .digits {
+      color: var(--accent);
+    }
+    input[type="range"] {
+      width: 100%;
+      min-width: 20px;
+      height: 4px;
+      accent-color: var(--accent);
+      cursor: ew-resize;
+      margin: 0;
+    }
+    .playback input[type="range"] {
+      accent-color: #b5acf9;
+    }
+    .hint {
+      padding: 14px 4px;
+      color: var(--muted);
+      font-size: 12px;
+      gap: 10px;
+    }
+    .hint .sizes {
+      font:
+        12px Menlo,
+        monospace;
+    }
+    .side {
+      background: white;
+      border: 1px solid #e2e2ea;
+      border-radius: 19px;
+      padding: 22px;
+      box-shadow: 0 6px 12px #17182703;
+    }
+    .label {
+      font-size: 13px;
+      margin: 0 0 10px;
+      font-weight: 660;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+    }
+    .fields,
+    .pair {
+      gap: 8px;
+    }
+    .fields input {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      min-width: 0;
+      flex: 1;
+      width: 0;
+      background: white;
+      font-weight: 530;
+      font-size: 16px;
+      height: 44px;
+    }
+    .upl {
+      height: 44px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 11px;
+      flex-shrink: 0;
+    }
+    #reset {
+      background: none;
+      padding: 0;
+      color: var(--accent);
+      border: 0;
+    }
+    .upl svg,
+    .go svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .check {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      min-height: 20px;
+      cursor: pointer;
+    }
+    .check input {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+    #filelabel {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .block {
+      margin-top: 21px;
+    }
+    .pair > button {
+      flex: 1;
+      display: grid;
+      gap: 5px;
+      place-content: center;
+      height: 76px;
+      padding: 3px;
+      min-width: 0;
+      font-size: 12px;
+    }
+    .pair svg {
+      width: 52px;
+      height: 29px;
+      margin: auto;
+      display: block;
+    }
+    .pair .selected {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 0.4px var(--accent);
+      color: var(--accent);
+      background: var(--pale);
+    }
+    .chips {
+      gap: 15px;
+    }
+    .chips button {
+      height: 31px;
+      width: 31px;
+      position: relative;
+      border-radius: 50%;
+      border: 0;
+    }
+    .chips button.selected:before {
+      position: absolute;
+      inset: -4px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      content: "";
+    }
+    .go {
+      width: 100%;
+      justify-content: center;
+      height: 46px;
+      gap: 9px;
+      border: 0;
+      color: white;
+      background: var(--accent);
+      margin-top: 24px;
+      font-size: 15px;
+      border-radius: 11px;
+    }
+    .go:hover {
+      background: #3929c0;
+    }
+    .go:disabled {
+      opacity: 0.68;
+    }
+    .linkline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 11px;
+      font-size: 12px;
+      min-height: 24px;
+    }
+    .ghost {
+      border: 0;
+      background: none;
+      color: #555267;
+      padding: 3px 0;
+    }
+    .ghost:hover {
+      text-decoration: underline;
+    }
+    .notice {
+      line-height: 1.4;
+      text-align: center;
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: #3c3490;
+      overflow-wrap: anywhere;
+    }
+    .notice:empty {
+      display: none;
+    }
+    #down {
+      color: var(--accent);
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+      text-decoration: none;
+    }
+    #down:hover {
+      text-decoration: underline;
+    }
+    footer {
+      margin: 30px 0;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding: 15px 0;
+      font-size: 12px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .mini {
+      letter-spacing: 0.1em;
+      color: #8d8b99;
+      font:
+        11px Menlo,
+        monospace;
+    }
+    #embed {
+      display: block;
+      color: var(--muted);
+      margin: 7px auto 0;
+      word-break: break-all;
+      width: 100%;
+      height: 54px;
+      background: var(--bg);
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      resize: none;
+      font:
+        12px/1.45 Menlo,
+        monospace;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 980px) {
+      nav,
+      main {
+        width: calc(100% - 48px);
+      }
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 296px;
+        gap: 15px;
+      }
+      .side {
+        padding: 17px;
+      }
+      .hint {
+        flex-wrap: wrap;
+      }
+    }
+    @media (max-width: 795px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .title {
+        margin: 25px 0 18px;
+      }
+      nav {
+        height: 59px;
+      }
+      nav,
+      main {
+        width: calc(100% - 32px);
+      }
+      .tiny {
+        display: none;
+      }
+      p {
+        font-size: 13px;
+      }
+      .preview,
+      .side {
+        border-radius: 14px;
+      }
+      .side {
+        padding: 19px;
+      }
+      .flag {
+        top: 13px;
+        left: 14px;
+        font-size: 9px;
+      }
+      .playback {
+        height: 48px;
+        padding: 0 12px;
+        gap: 10px;
+      }
+      .time {
+        font-size: 10px;
+      }
+      .hint {
+        font-size: 11px;
+        padding: 11px 2px;
+      }
+      .hint .sizes {
+        font-size: 10px;
+      }
+      .block {
+        margin-top: 17px;
+      }
+      .go {
+        margin-top: 21px;
+      }
+      .brand {
+        font-size: 21px;
+      }
+      .brand svg {
+        width: 26px;
+      }
+    }
+    .sizebar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #e9e9ef;
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .sizebar button {
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 7px;
+    }
+    .sizebar button.active {
+      box-shadow: 0 1px 3px #0001;
+      background: white;
+      color: var(--ink);
+    }
+    .sizes {
+      white-space: nowrap;
+    }
+    .hint {
+      flex-wrap: wrap;
+    }
+    .hint div:last-child {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hint #details {
+      font-variant-numeric: tabular-nums;
+    }
+    #details {
+      white-space: nowrap;
+    }
+    @media (max-width: 1080px) and (min-width: 796px) {
+      .hint .sizes {
+        display: none;
+      }
+    }
+    @media (max-width: 620px) {
+      .hint .sizes {
+        display: none;
+      }
+      .hint {
+        gap: 7px;
+        padding: 8px 1px 11px;
+      }
+      .sizebar button {
+        padding: 5px 7px;
+        font-size: 11px;
+      }
+      .hint #details {
+        font-size: 10px;
+      }
+    }
+    @media (max-width: 360px) {
+      .hint {
+        justify-content: center;
+      }
+    }
+
+    .workspace > * {
+      min-width: 0;
+    }
+    .side {
+      overflow-wrap: anywhere;
+    }
+    .brand {
+      white-space: nowrap;
+    }
+    #repo {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 650;
+    }
+    #repo:hover {
+      color: var(--accent);
+    }
+    .actions {
+      display: flex;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+    .actions button,
+    .modalBtn {
+      height: 36px;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 13px;
+      white-space: nowrap;
+    }
+    .actions svg {
+      height: 16px;
+      width: 16px;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    #invalid {
+      position: absolute;
+      inset: 0 0 58px;
+      display: grid;
+      align-items: center;
+      text-align: center;
+      color: #e4e4fa;
+      background: #111328;
+      padding: 10%;
+      font-size: 16px;
+    }
+    dialog {
+      box-sizing: border-box;
+      width: min(740px, calc(100vw - 28px));
+      border-radius: 19px;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 75px #15132736;
+      padding: 22px;
+    }
+    dialog::backdrop {
+      background: #13122b6e;
+      backdrop-filter: blur(5px);
+    }
+    .modalTop {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+    .modalTop strong {
+      font-size: 16px;
+      flex: 1;
+    }
+    #closePreview {
+      border: 0;
+      color: var(--muted);
+      font-size: 23px;
+      padding: 0 5px;
+      line-height: 1.4;
+    }
+    #mock {
+      border: 1px solid #d1d9e0;
+      border-radius: 9px;
+      overflow: hidden;
+      color: #25292f;
+      background: white;
+    }
+    #mock.dark {
+      background: #0d1117;
+      border-color: #353c45;
+      color: #e6edf3;
+    }
+    .mockTitle {
+      border-bottom: 1px solid #8b949e59;
+      padding: 12px 17px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .mockBody {
+      padding: 21px;
+      text-align: left;
+      line-height: 0;
+    }
+    #actual {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+    }
+    #snippet {
+      font:
+        12px Menlo,
+        monospace;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      padding: 12px;
+      background: var(--bg);
+      width: 100%;
+      margin: 16px 0 0;
+      color: var(--ink);
+      height: 44px;
+    }
+    #saveActual {
+      display: flex;
+      align-items: center;
+      background: var(--accent);
+      color: white;
+      text-decoration: none;
+      border-radius: 9px;
+      font-weight: 550;
+    }
+    .modalFoot,
+    .modalBottom {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .modalBottom {
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .modalBottom span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #modalMessage {
+      color: var(--muted);
+      margin: 12px 0 0;
+      font-size: 13px;
+    }
+    @media (max-width: 795px) {
+      .title {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .actions button {
+        font-size: 12px;
+        padding: 0 10px;
+        height: 32px;
+      }
+      .tools {
+        gap: 10px;
+      }
+      .modalTop {
+        gap: 5px;
+      }
+      .modalBtn {
+        font-size: 12px;
+        padding: 0 10px;
+      }
+      dialog {
+        padding: 15px;
+      }
+      .mockBody {
+        padding: 10px;
+      }
+      .modalTop strong {
+        font-size: 14px;
+      }
+      #invalid {
+        bottom: 48px;
+      }
+    }
+    @media (max-width: 374px) {
+      .brand {
+        font-size: 18px;
+        gap: 6px;
+      }
+      #lang {
+        padding: 0 9px;
+      }
+      .tools {
+        gap: 7px;
+        font-size: 11px;
+      }
+      .side {
+        padding: 14px;
+      }
+      .pair {
+        gap: 4px;
+      }
+      .chips {
+        gap: 12px;
+      }
+      .modalFoot {
+        gap: 6px;
+      }
+      .modalBtn {
+        padding: 0 8px;
+      }
+    }
+    @media (max-width: 795px) {
+      .actions {
+        flex-wrap: wrap;
+        max-width: 100%;
+        gap: 7px;
+      }
+      .actions button {
+        padding: 0 8px;
+      }
+      .title > div {
+        min-width: 0;
+      }
+    }
+    @media (max-width: 374px) {
+      .actions button {
+        font-size: 11px;
+        gap: 5px;
+      }
+      .actions svg {
+        height: 14px;
+        width: 14px;
+      }
+      #repo {
+        font-size: 11px;
+      }
+      .brand svg {
+        width: 23px;
+      }
+      .brand {
+        letter-spacing: -0.9px;
+      }
+      #lang {
+        font-size: 11px;
+        padding: 0 8px;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <g fill="#523ee4">
+            <path id="petal" d="M17 13C11 11 8 6 8 4L17 .6Z" />
+            <use href="#petal" transform="rotate(45 18 18)" />
+            <use href="#petal" transform="rotate(90 18 18)" />
+            <use href="#petal" transform="rotate(135 18 18)" />
+            <use href="#petal" transform="rotate(180 18 18)" />
+            <use href="#petal" transform="rotate(225 18 18)" />
+            <use href="#petal" transform="rotate(270 18 18)" />
+            <use href="#petal" transform="rotate(315 18 18)" />
+          </g></svg
+        >ReadmeBloom
+      </div>
+      <div class="tools">
+        <span class="tiny" data-en="Local only · No uploads">本地处理 · 不上传文件</span
+        ><a id="repo" target="_blank" rel="noopener" hidden>GitHub ↗</a
+        ><button id="lang">English</button>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <div class="title">
+      <div>
+        <h1 data-en="Turn your logo into a particle loop.">把 Logo 变成循环粒子动画</h1>
+        <p data-en="Type a name or drop a logo. Download a GIF for your README.">
+          输入项目名或拖入图标，导出可以放进 README 的 GIF。
+        </p>
+      </div>
+      <div class="actions">
+        <button id="share" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="m9 15 6-6M10 6l2-2a5.6 5.6 0 1 1 8 8l-3 3M14 18l-2 2a5.6 5.6 0 1 1-8-8l3-3" /></svg
+          ><span data-en="Share preset">分享文字样式</span>
+        </button>
+        <button id="readme">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          >
+            <path d="M3 4q4-1 9 2v15q-5-3-9-2zm18 0q-4-1-9 2v15q5-3 9-2z" /></svg
+          ><span id="readmeLabel" data-en="Preview README">预览 README</span>
+        </button>
+      </div>
+    </div>
+    <div class="workspace">
+      <div>
+        <div class="preview" id="preview" data-drop="松开载入图片">
+          <canvas id="stage" width="960" height="540" aria-label="Animation preview"></canvas>
+          <div class="flag">PREVIEW</div>
+          <div id="invalid" hidden></div>
+          <div class="playback">
+            <button id="play" aria-label="播放或暂停"></button
+            ><input id="seek" type="range" min="0" max="1000" value="0" aria-label="动画进度" /><span
+              class="time"
+              id="time"
+              >0.00 / 3.00 s</span
+            >
+          </div>
+        </div>
+        <div class="spread hint">
+          <span id="details"></span>
+          <div>
+            <span class="sizes" id="sizes">400 × 225</span>
+            <div class="sizebar">
+              <button data-en="Small GIF" id="small" class="active">轻量 GIF</button
+              ><button data-en="Standard" id="normal">标准 GIF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="spread label">
+          <label for="word" data-en="Text or logo">文字或图标</label
+          ><button class="sub" id="reset" data-en="Reset">重置</button>
+        </div>
+        <div class="fields">
+          <input type="text" id="word" maxlength="20" autocomplete="off" value="Bloom" /><input
+            id="file"
+            type="file"
+            accept="image/png,image/webp,image/jpeg"
+            hidden
+          /><button class="upl" id="upload">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 15V3 M7 8l5-5 5 5 M3 13v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6" /></svg
+            ><span data-en="Image">选图片</span>
+          </button>
+        </div>
+        <label class="check" id="check"
+          ><input id="mark" type="checkbox" checked /><span data-en="Add a symbol before the name"
+            >在名称前加一枚图标</span
+          ></label
+        >
+        <div class="check" id="filelabel" hidden></div>
+        <div class="block">
+          <div class="label" data-en="Motion">动效</div>
+          <div class="pair" id="modes">
+            <button data-mode="0" class="selected">
+              <svg viewBox="0 0 54 30" id="orb"></svg><span data-en="Scatter">星云聚合</span>
+            </button>
+            <button data-mode="1">
+              <svg viewBox="0 0 54 30" stroke="currentColor" fill="none" stroke-width="1.4">
+                <path id="wave" d="M3 12Q13 -1 26 10 T51 7" />
+                <use href="#wave" y="4" />
+                <use href="#wave" y="8" />
+                <use href="#wave" y="12" /></svg
+              ><span data-en="Ripple">流动波纹</span>
+            </button>
+            <button data-mode="2">
+              <svg viewBox="0 0 54 30" stroke="currentColor" fill="none" stroke-width="1.4">
+                <ellipse id="ring" cx="17" cy="15" rx="6" ry="12" transform="rotate(28 17 15)" />
+                <use href="#ring" x="7" />
+                <use href="#ring" x="14" />
+                <use href="#ring" x="21" /></svg
+              ><span data-en="Flip">扭转翻面</span>
+            </button>
+          </div>
+        </div>
+        <div class="block">
+          <div class="spread label">
+            <span data-en="Palette">色彩</span><span class="sub" id="tone"></span>
+          </div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="block">
+          <div class="spread label">
+            <label for="power" data-en="Intensity">幅度</label
+            ><span class="digits" id="strength">100%</span>
+          </div>
+          <input id="power" type="range" min="20" max="120" value="100" />
+        </div>
+        <button id="export" class="go">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3v12 M7 10l5 5 5-5 M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3" /></svg
+          ><span id="exportLabel" data-en="Download GIF">下载 GIF</span>
+        </button>
+        <div class="linkline">
+          <button class="ghost" id="copy" data-en="Copy Markdown">复制 Markdown</button
+          ><a id="down" hidden></a>
+        </div>
+        <textarea id="embed" hidden readonly aria-label="Markdown"></textarea>
+        <p id="notice" class="notice" role="status"></p>
+      </div>
+    </div>
+    <footer>
+      <span data-en="Best with a transparent PNG or a flat background. Also accepts JPG and WebP."
+        >建议使用透明 PNG 或纯色背景图标，也支持 JPG、WebP。</span
+      ><span class="mini">READMEBLOOM　/　BROWSER RENDERER</span>
+    </footer>
+  </main>
+  <dialog id="readmeBox" aria-labelledby="modalLabel">
+    <div class="modalTop">
+      <strong id="modalLabel" data-en="README preview">README 预览</strong
+      ><button id="appearance" class="modalBtn"></button
+      ><button id="closePreview" aria-label="关闭预览">×</button>
+    </div>
+    <div id="mock">
+      <div class="mockTitle">README.md</div>
+      <div class="mockBody"><img alt="" id="actual" /></div>
+    </div>
+    <input id="snippet" type="text" readonly aria-label="Markdown" />
+    <div class="modalBottom">
+      <span id="meta"></span>
+      <div class="modalFoot">
+        <button id="copyActual" class="modalBtn" data-en="Copy Markdown">复制 Markdown</button
+        ><a id="saveActual" class="modalBtn" data-en="Download GIF">下载 GIF</a>
+      </div>
+    </div>
+    <p id="modalMessage" role="status"></p>
+  </dialog>
+  <script>
+    const TAU = 2 * Math.PI,
+      { sin, cos, abs, floor, sqrt, min, max, pow } = Math;
+    const clamp = (x, m = 0, M = 1) => min(M, max(m, x));
+    const ease = (x) => ((x = clamp(x)), x * x * (3 - 2 * x));
+    function noise(seed) {
+      return () => {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+    }
+    const colors = [
+      ["07091a", "10163a", "282d7a", "5941da", "716afa", "6bc9ff", "ccfaff", "ffffff"],
+      ["071219", "092027", "0c4552", "096762", "01b3a3", "65f6c6", "d1ffe4", "ffffff"],
+      ["1a0713", "300f22", "731c41", "c62d53", "ff674b", "ffbc72", "fff3c6", "ffffff"],
+      ["100622", "281042", "5d2787", "9c40cb", "f070ef", "ffabeb", "fff2fc", "ffffff"],
+      ["06070b", "12151e", "2a303b", "4c515d", "858e9d", "c1cbde", "edf6ff", "ffffff"],
+    ];
+    function paletteOf(theme) {
+      const b = colors[theme].map((hex) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)));
+      return Array.from({ length: 64 }, (_, j) => {
+        let k = min(6, floor(j / 9)),
+          f = j / 9 - k;
+        return b[k].map((q, i) => Math.round(q * (1 - f) + b[k + 1][i] * f));
+      });
+    }
+    function makeCanvas(w, h) {
+      let c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      return c;
+    }
+    // Render once at high resolution and sample a staggered grid inside the silhouette.
+    function shape(value, img, kind) {
+      const c = makeCanvas(1920, 1080),
+        g = c.getContext("2d", { willReadFrequently: true });
+      g.fillStyle = "white";
+      if (img) {
+        let sc = min(1660 / img.width, 880 / img.height);
+        g.drawImage(
+          img,
+          960 - (img.width * sc) / 2,
+          540 - (img.height * sc) / 2,
+          img.width * sc,
+          img.height * sc,
+        );
+      } else {
+        value = (value || "Bloom").trim() || "Bloom";
+        const symbol = kind === "mark";
+        g.font = '900 360px "Helvetica Neue",Arial,"PingFang SC",sans-serif';
+        if ("letterSpacing" in g) g.letterSpacing = "-12px";
+        const m = g.measureText(value),
+          tw = m.width,
+          th = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+        if (!Number.isFinite(th) || th < 1 || tw < 1) throw Error("No visible glyphs");
+        const size = th * 1.13,
+          total = tw + (symbol ? size * 1.2 : 0),
+          scale = min(1490 / total, 540 / size);
+        g.translate(960 - (total * scale) / 2, 540);
+        g.scale(scale, scale);
+        if (symbol) {
+          g.save();
+          g.translate(size * 0.5, 0);
+          for (let i = 0; i < 8; i++) {
+            g.rotate(TAU / 8);
+            g.beginPath();
+            g.moveTo(0.1 * size, -0.08 * size);
+            g.bezierCurveTo(
+              0.24 * size,
+              -0.19 * size,
+              0.32 * size,
+              -0.23 * size,
+              0.37 * size,
+              -0.33 * size,
+            );
+            g.lineTo(0.485 * size, -0.132 * size);
+            g.bezierCurveTo(
+              0.41 * size,
+              -0.04 * size,
+              0.29 * size,
+              -0.016 * size,
+              0.121 * size,
+              0.006 * size,
+            );
+            g.closePath();
+            g.fill();
+          }
+          g.restore();
+          g.translate(size * 1.2, 0);
+        }
+        g.fillText(value, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+      }
+      let buf = g.getImageData(0, 0, 1920, 1080).data;
+      const mask = new Uint8Array(1920 * 1080);
+      if (!img) {
+        for (let i = 0; i < mask.length; i++) mask[i] = buf[i * 4 + 3];
+      } else {
+        let w = img.width * min(1660 / img.width, 880 / img.height),
+          h = img.height * min(1660 / img.width, 880 / img.height);
+        let sample = [],
+          cx = 960,
+          cy = 540;
+        for (let j = 0; j < 64; j++) {
+          let u = j / 63 - 0.5;
+          for (const [x, y] of [
+            [cx + u * (w - 3), cy - h / 2 + 1.5],
+            [cx + u * (w - 3), cy + h / 2 - 1.5],
+            [cx - w / 2 + 1.5, cy + u * (h - 3)],
+            [cx + w / 2 - 1.5, cy + u * (h - 3)],
+          ]) {
+            let i = (floor(x) + 1920 * floor(y)) * 4;
+            sample.push([buf[i], buf[i + 1], buf[i + 2], buf[i + 3]]);
+          }
+        }
+        const bg = [0, 1, 2, 3].map((j) => sample.map((s) => s[j]).sort((a, b) => a - b)[128]);
+        for (let i = 0; i < mask.length; i++) {
+          let k = i * 4,
+            alpha = buf[k + 3];
+          mask[i] =
+            bg[3] < 96
+              ? alpha
+              : Math.round(
+                  alpha *
+                    clamp(
+                      (Math.hypot(buf[k] - bg[0], buf[k + 1] - bg[1], buf[k + 2] - bg[2]) - 18) / 102,
+                    ),
+                );
+        }
+      }
+      let x1 = 1920,
+        x2 = -1,
+        y1 = 1080,
+        y2 = -1;
+      for (let i = 0; i < mask.length; i += 2)
+        if (mask[i] > 112) {
+          const x = i % 1920,
+            y = floor(i / 1920);
+          x1 = min(x1, x);
+          x2 = max(x2, x);
+          y1 = min(y1, y);
+          y2 = max(y2, y);
+        }
+      if (x2 - x1 < 2 || y2 - y1 < 2) throw Error("mask");
+      let scale = min(742 / (x2 - x1), 310 / (y2 - y1)),
+        rnd = noise(2001);
+      const pts = [],
+        get = (x, y) =>
+          x < 0 || x >= 1920 || y < 0 || y >= 1080 ? 0 : mask[floor(x) + 1920 * floor(y)];
+      const spacing = 1.55;
+      let step = spacing / scale;
+      for (let y = y1, j = 0; y <= y2; y += step, j++)
+        for (let x = x1 + (j % 2) * step * 0.5; x <= x2; x += step) {
+          if (get(x, y) < 105) continue;
+          const px = (x - (x1 + x2) / 2) * scale,
+            py = (y - (y1 + y2) / 2) * scale;
+          const edge =
+            get(x - step, y) < 80 ||
+            get(x + step, y) < 80 ||
+            get(x, y - step) < 80 ||
+            get(x, y + step) < 80;
+          const a = rnd(),
+            b = rnd(),
+            z = rnd(),
+            r = rnd();
+          const d = sqrt(px * px + py * py);
+          pts.push({
+            x: px,
+            y: py,
+            z: (a - 0.5) * (edge ? 24 : 9),
+            a,
+            b,
+            r,
+            edge,
+            d,
+            ang: Math.atan2(py, px),
+            star: z,
+            light: edge ? 9 : 0,
+          });
+        }
+      if (pts.length < 7) throw Error("small");
+      return pts;
+    }
+    // The renderer produces palette indices directly for both Canvas and GIF.
+    function field(w, h) {
+      const s = w / 960,
+        n = w * h,
+        frame = new Uint8Array(n),
+        sky = new Uint8Array(n);
+      const rnd = noise(3397);
+      for (let i = 0; i < n; i++) {
+        const u = (i % w) / (w - 1) - 0.5,
+          v = floor(i / w) / (h - 1) - 0.5;
+        sky[i] = floor(
+          2.0 +
+            5 * max(0, 1 - 2.3 * (u * u + 1.5 * v * v)) +
+            1.8 * sin(9 * u + v * 4) * cos(v * 9) +
+            rnd() * 0.6,
+        );
+      }
+      let stars = Array.from({ length: 760 }, () => [rnd() * w, rnd() * h, rnd() * TAU, rnd()]);
+      function dab(x, y, lum) {
+        const ix = floor(x),
+          iy = floor(y);
+        if (ix < 1 || iy < 1 || ix >= w - 2 || iy >= h - 2) return;
+        let k = ix + iy * w,
+          dx = x - ix,
+          dy = y - iy;
+        const t = lum * (1.69 - 0.13 * s);
+        const inc = (o, a) => {
+          frame[o] = min(63, frame[o] + floor(a));
+        };
+        inc(k, t * (1 - dx) * (1 - dy));
+        inc(k + 1, t * dx * (1 - dy));
+        inc(k + w, t * (1 - dx) * dy);
+        inc(k + w + 1, t * dx * dy);
+      }
+      function draw(pts, mode, time, power) {
+        const t = time * TAU,
+          sway = sin(t) * 0.129,
+          ct = cos(sway),
+          st = sin(sway);
+        frame.set(sky);
+        for (const [x, y, r, b] of stars) {
+          const light = pow(b, 4) * (15 + 11 * cos(t + r));
+          dab(x + cos(t + r) * s * 12, y + sin(t + r) * s * 7, light);
+        }
+        for (const p of pts) {
+          let { x, y, z, a, b, r, d, ang, star } = p,
+            lum = 34 + a * 17 + p.light;
+          const glint = pow(0.5 + 0.5 * cos(2 * t - x * 0.012 + y * 0.008), 7);
+          if (mode === 0) {
+            const phase = t + 0.0013 * x - 0.001 * y;
+            const u = ease((0.5 - 0.5 * cos(phase) - 0.62 - a * 0.124) / 0.33) * power;
+            const ev =
+              (star > 0.935
+                ? pow((star - 0.935) / 0.065, 2) * (0.55 + 0.45 * cos(2 * t + b * TAU))
+                : 0) * power;
+            const swirl = clamp(u + ev, 0, 1.33);
+            const dist = d * (1 - swirl) + (65 + 270 * sqrt(r)) * swirl;
+            const theta = ang + swirl * (1.3 + 1.4 * b + r * 2.45) + 0.2 * sin(t + ang) * swirl;
+            x = dist * cos(theta) + swirl * 65 * sin(TAU * b + t);
+            y =
+              dist * sin(theta) * (0.41 + 0.59 * (1 - swirl)) +
+              swirl * ((b - 0.5) * 15 + 45 * cos(theta));
+            z += swirl * ((b - 0.5) * 450 + 60 * sin(ang * 2 + t));
+            lum = (lum + glint * 28) * (1 - 0.27 * swirl);
+          } else if (mode === 1) {
+            const q = x * 0.016 + y * 0.009 - t * 2;
+            z += power * (55 * sin(q) + 16 * cos(t + x * 0.03 - y * 0.01));
+            y += power * (14 * sin(q + 1.4) + 3 * cos(x * 0.03 + t));
+            x += power * 7 * sin(0.026 * y + t);
+            lum *= 0.82 + 0.39 * cos(q + 0.6) + 0.21 * glint;
+          } else {
+            const q = (t - x * 0.0035 * power + TAU) % TAU,
+              turn = TAU * ease((q - 1.12) / 3.92);
+            const cs = cos(turn),
+              sn = sin(turn),
+              prev = y;
+            y = prev * cs - z * sn;
+            z = z * cs + prev * sn;
+            x += power * 28 * sn;
+            z += power * 64 * sn;
+            lum *= 0.71 + 0.31 * abs(cs) + 0.12 * glint;
+          }
+          const zc = z * ct - x * st,
+            scale = 1100 / (1100 - zc);
+          const u = (480 + (x * ct + z * st) * scale) * s;
+          const v = (270 + y * scale + 4 * sin(t + x * 0.005)) * s;
+          dab(u, v, lum * clamp(1 + zc / 480, 0.35, 1.5) * (s > 0.85 ? 1.25 : s > 0.53 ? 0.68 : 0.285));
+        }
+        return frame;
+      }
+      return draw;
+    }
+  </script>
+  <script id="gif-encoder">
+    // Indexed GIF89a, global palette, transparent deltas. LZW codes use GIF's low-bit-first convention.
+    function gifWriter(w, h, palette, delay) {
+      const chunks = [],
+        u16 = (x) => [x & 255, (x >> 8) & 255],
+        ascii = (s) => Array.from(s, (c) => c.charCodeAt(0));
+      const add = (v) => chunks.push(new Uint8Array(v)),
+        dict = new Int32Array(4096 * 64);
+      add([
+        ...ascii("GIF89a"),
+        ...u16(w),
+        ...u16(h),
+        0xf5,
+        0,
+        0,
+        ...palette.flat(),
+        33,
+        255,
+        11,
+        ...ascii("NETSCAPE2.0"),
+        3,
+        1,
+        0,
+        0,
+        0,
+      ]);
+      // Keep the preceding image on the canvas. Slot 0 means unchanged, so map black to 1.
+      let previous = null;
+      return {
+        frame(raw, centisec = delay) {
+          const data = new Uint8Array(raw.length),
+            shadow = new Uint8Array(raw.length);
+          for (let pos = 0; pos < raw.length; pos++) {
+            const val = raw[pos] || 1;
+            shadow[pos] = val;
+            data[pos] = previous && previous[pos] === val ? 0 : val;
+          }
+          previous = shadow;
+          let bits = 7,
+            next = 66,
+            hold = 0,
+            count = 0;
+          const out = [];
+          function put(v) {
+            hold |= v << count;
+            count += bits;
+            while (count >= 8) {
+              out.push(hold & 255);
+              hold >>>= 8;
+              count -= 8;
+            }
+          }
+          dict.fill(-1);
+          put(64);
+          let prefix = data[0];
+          for (let i = 1; i < data.length; i++) {
+            const sym = data[i],
+              key = prefix * 64 + sym,
+              tag = dict[key];
+            if (tag >= 0) {
+              prefix = tag;
+              continue;
+            }
+            put(prefix);
+            if (next === 1 << bits && bits < 12) bits++;
+            if (next < 4096) dict[key] = next++;
+            else {
+              put(64);
+              bits = 7;
+              next = 66;
+              dict.fill(-1);
+            }
+            prefix = sym;
+          }
+          put(prefix);
+          if (next === 1 << bits && bits < 12) bits++;
+          put(65);
+          if (count) out.push(hold & 255);
+          const compressed = new Uint8Array(out.length + Math.ceil(out.length / 255) + 1);
+          for (let i = 0, t = 0; i < out.length; i += 255) {
+            const n = Math.min(255, out.length - i);
+            compressed[t++] = n;
+            for (let j = 0; j < n; j++) compressed[t++] = out[i + j];
+          }
+          add([33, 249, 4, 5, ...u16(centisec), 0, 0, 44, 0, 0, 0, 0, ...u16(w), ...u16(h), 0, 6]);
+          chunks.push(compressed);
+        },
+        finish() {
+          add([59]);
+          return new Blob(chunks, { type: "image/gif" });
+        },
+      };
+    }
+  </script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      ui = [...document.querySelectorAll("[data-en]")];
+    ui.forEach((e) => (e.dataset.zh = e.textContent));
+    const themes = [
+      ["极光蓝", "薄荷绿", "日落橙", "兰花紫", "月光银"],
+      ["Aurora", "Mint", "Sunset", "Orchid", "Moon"],
+    ];
+    const names = ["scatter", "ripple", "flip"];
+    const web = location.protocol === "https:" || location.protocol === "http:";
+    const autoEnglish = !navigator.language.toLowerCase().startsWith("zh");
+    let lite = true,
+      lang = autoEnglish ? 1 : 0,
+      mode = 0,
+      tone = 0,
+      power = 1,
+      source = null,
+      points = [],
+      clock = 0,
+      busy = false;
+    let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches,
+      pal,
+      fileSeq = 0,
+      oldUrl = "",
+      sizeText = "",
+      errorKey = "",
+      version = 0;
+    const word = $("word"),
+      box = $("readmeBox");
+    const say = (zh, en) => (lang ? en : zh),
+      note = (zh = "", en = "") => ($("notice").textContent = say(zh, en));
+    const errors = {
+      text: ["请输入有可见笔画的文字。", "Enter some visible text."],
+      type: ["请选 12 MB 以内的 PNG、JPG 或 WebP。", "Use PNG, JPG or WebP up to 12 MB."],
+      large: [
+        "图片过大，请换一张 3200 万像素以内的图片。",
+        "Choose a smaller image, up to 32 megapixels.",
+      ],
+      image: [
+        "无法识别轮廓。请换用透明或纯色背景的图标。",
+        "Try a contrasting logo with a transparent or plain background.",
+      ],
+      loading: ["正在读取图片…", "Reading your image…"],
+    };
+    // GitHub project Pages use owner.github.io/repository/. No account is hard-coded.
+    const owner = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+    const repo = location.pathname.match(/^\/([\w.-]+)\/(index\.html)?$/);
+    if (web && owner && repo) {
+      $("repo").href = "https://github.com/" + owner[1] + "/" + repo[1];
+      $("repo").hidden = false;
+    }
+    let svg = "";
+    for (let i = 0; i < 43; i++) {
+      const a = 2.4 * i,
+        r = 2 + sqrt(i) * 2.33;
+      svg +=
+        '<circle fill="currentColor" cx="' +
+        (27 + cos(a) * r * 1.25) +
+        '" cy="' +
+        (15 + sin(a) * r * 0.78) +
+        '" r="' +
+        (1.35 - i * 0.011) +
+        '"/>';
+    }
+    $("orb").innerHTML = svg;
+    colors.forEach((c, i) => {
+      let b = document.createElement("button");
+      b.dataset.color = i;
+      b.style.background =
+        "linear-gradient(135deg,#" + c[2] + " 6%,#" + c[4] + " 52%,#" + c[5] + " 91%)";
+      $("chips").append(b);
+      b.onclick = () => {
+        tone = i;
+        invalidate();
+        state();
+        paint();
+      };
+    });
+    const stage = $("stage"),
+      ctx = stage.getContext("2d", { alpha: false }),
+      image = ctx.createImageData(stage.width, stage.height),
+      pixels = new Uint32Array(image.data.buffer);
+    const playfield = field(stage.width, stage.height);
+    function paint() {
+      if (errorKey) return;
+      const ids = playfield(points, mode, clock, power);
+      for (let i = 0; i < ids.length; i++) pixels[i] = pal[ids[i]];
+      ctx.putImageData(image, 0, 0);
+      $("time").textContent = (clock * 3).toFixed(2) + " / 3.00 s";
+      $("seek").value = clock * 1000;
+    }
+    function invalidate() {
+      version++;
+      if (oldUrl) URL.revokeObjectURL(oldUrl);
+      oldUrl = "";
+      sizeText = "";
+      $("down").hidden = true;
+      $("down").removeAttribute("href");
+      $("saveActual").removeAttribute("href");
+      $("actual").removeAttribute("src");
+      $("embed").hidden = true;
+      $("embed").value = "";
+      note();
+    }
+    function state() {
+      $("lang").textContent = lang ? "中文" : "English";
+      document.documentElement.lang = lang ? "en" : "zh-CN";
+      ui.forEach((e) => (e.textContent = e.dataset[lang ? "en" : "zh"]));
+      $("preview").dataset.drop = say("松开载入图片", "Drop your image here");
+      $("seek").setAttribute("aria-label", say("动画进度", "Animation position"));
+      $("closePreview").setAttribute("aria-label", say("关闭预览", "Close preview"));
+      stage.setAttribute("aria-label", say("动画预览", "Animation preview"));
+      $("tone").textContent = themes[lang][tone];
+      $("strength").textContent = Math.round(power * 100) + "%";
+      [...$("chips").children].forEach((b, i) => {
+        b.classList.toggle("selected", tone === i);
+        b.setAttribute("aria-pressed", tone === i);
+        b.title = themes[lang][i];
+        b.setAttribute("aria-label", b.title);
+      });
+      [...$("modes").children].forEach((b, i) => {
+        b.classList.toggle("selected", mode === i);
+        b.setAttribute("aria-pressed", mode === i);
+      });
+      $("check").hidden = !!source;
+      $("filelabel").hidden = !source;
+      if (source) $("filelabel").textContent = say("正在使用 ", "Using ") + source.name;
+      word.placeholder = source
+        ? say("输入文字替换图片", "Type to replace logo")
+        : say("输入项目名", "Project name");
+      $("share").hidden = !web || !!source || !!errorKey;
+      $("share").title = say(
+        "复制包含当前文字及样式的链接",
+        "Copy a link containing this text and its settings",
+      );
+      const palette = paletteOf(tone);
+      pal = new Uint32Array(new Uint8Array(palette.flatMap((c) => [...c, 255])).buffer);
+      $("details").textContent = errorKey
+        ? ""
+        : points.length.toLocaleString("en-US") + say(" 个粒子　·　3 秒循环", " particles　·　3 s loop");
+      for (const id of ["export", "readme", "copy", "play", "seek"]) $(id).disabled = !!errorKey || busy;
+      $("invalid").hidden = !errorKey;
+      $("invalid").textContent = errorKey ? say(...errors[errorKey]) : "";
+      if (oldUrl) $("down").textContent = say("另存为 ", "Save ") + sizeText;
+      setPlay(playing);
+    }
+    function rejectInput(key) {
+      errorKey = key;
+      points = [];
+      source = null;
+      invalidate();
+      state();
+    }
+    function refresh() {
+      try {
+        const next = shape(word.value, source?.img, $("mark").checked ? "mark" : "text");
+        errorKey = "";
+        points = next;
+        invalidate();
+        state();
+        clock = 0;
+        paint();
+      } catch {
+        rejectInput("text");
+      }
+    }
+    function setPlay(go) {
+      playing = go;
+      $("play").innerHTML =
+        '<svg viewBox="0 0 16 16" fill="currentColor"><path d="' +
+        (go ? "M3 2h3v12H3z M10 2h3v12h-3z" : "M3 1l11 7-11 7z") +
+        '"/></svg>';
+      $("play").setAttribute("aria-label", go ? say("暂停", "Pause") : say("播放", "Play"));
+    }
+    $("lang").onclick = () => {
+      lang = 1 - lang;
+      state();
+      note();
+    };
+    $("play").onclick = stage.onclick = () => {
+      if (!busy && !errorKey) setPlay(!playing);
+    };
+    $("seek").oninput = (e) => {
+      setPlay(false);
+      clock = +e.target.value / 1000;
+      paint();
+    };
+    $("power").oninput = (e) => {
+      power = e.target.value / 100;
+      invalidate();
+      $("strength").textContent = e.target.value + "%";
+      paint();
+    };
+    $("modes")
+      .querySelectorAll("button")
+      .forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            mode = i;
+            clock = 0;
+            invalidate();
+            state();
+            paint();
+          }),
+      );
+    $("mark").onchange = () => {
+      fileSeq++;
+      refresh();
+    };
+    word.oninput = () => {
+      fileSeq++;
+      source = null;
+      refresh();
+    };
+    $("upload").onclick = () => $("file").click();
+    $("file").onchange = (e) => {
+      loadImage(e.target.files[0]);
+      e.target.value = "";
+    };
+    async function loadImage(file) {
+      if (!file || busy || box.open) return;
+      const id = ++fileSeq;
+      if (!/^image\/(png|jpeg|webp)$/i.test(file.type) || file.size > 12 * 1024 * 1024) {
+        rejectInput("type");
+        return;
+      }
+      rejectInput("loading");
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        if (id !== fileSeq || busy) return;
+        if (img.width * img.height > 32000000) {
+          rejectInput("large");
+          return;
+        }
+        const next = shape("", img, "image");
+        source = { img, name: file.name };
+        word.value = "";
+        points = next;
+        errorKey = "";
+        invalidate();
+        state();
+        clock = 0;
+        paint();
+      } catch {
+        if (id === fileSeq) rejectInput("image");
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    const panel = $("preview");
+    document.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      if (!busy && !box.open) panel.classList.add("over");
+    });
+    document.addEventListener("dragleave", (e) => {
+      if (!e.relatedTarget) panel.classList.remove("over");
+    });
+    document.addEventListener("drop", (e) => {
+      e.preventDefault();
+      panel.classList.remove("over");
+      loadImage(e.dataTransfer.files[0]);
+    });
+    document.addEventListener("paste", (e) => {
+      let file = e.clipboardData?.files[0];
+      if (file) {
+        e.preventDefault();
+        loadImage(file);
+      }
+    });
+    let last = performance.now();
+    function loop(now) {
+      if (playing && !busy && !box.open && !errorKey && now - last >= 1000 / 31) {
+        clock = (clock + min(100, now - last) / 3000) % 1;
+        paint();
+        last = now;
+      } else if (!playing || busy || box.open || errorKey) last = now;
+      requestAnimationFrame(loop);
+    }
+    function format(small) {
+      lite = small;
+      $("sizes").textContent = lite ? "400 × 225" : "640 × 360";
+      $("small").classList.toggle("active", lite);
+      $("small").setAttribute("aria-pressed", lite);
+      $("normal").classList.toggle("active", !lite);
+      $("normal").setAttribute("aria-pressed", !lite);
+      invalidate();
+    }
+    $("small").onclick = () => format(true);
+    $("normal").onclick = () => format(false);
+    const filename = () => "readme-bloom-" + names[mode] + (lite ? "-small" : "") + ".gif";
+    const label = () =>
+      (source ? source.name.replace(/\.[^.]+$/, "") : word.value.trim() || "Bloom").replace(
+        /[\x00-\x1f\[\]<>\\]/g,
+        "",
+      ) || "Logo";
+    const markdown = () => "![" + label() + "](./" + filename() + ")";
+    async function copy(text, modal = false, share = false) {
+      const current = version;
+      const msg = (value) => {
+        if (version === current) $(modal ? "modalMessage" : "notice").textContent = value;
+      };
+      try {
+        await navigator.clipboard.writeText(text);
+        msg(
+          share
+            ? say("已复制包含当前文字和样式的链接。", "Copied a link with this text and its settings.")
+            : say("已复制。把 GIF 放在 README.md 同一目录。", "Copied. Save the GIF next to README.md."),
+        );
+      } catch {
+        if (version !== current) return;
+        const area = $(modal ? "snippet" : "embed");
+        area.value = text;
+        area.hidden = false;
+        area.focus();
+        area.select();
+        msg(
+          share
+            ? say("请手动复制上面的分享链接。", "Copy the link above.")
+            : say(
+                "手动复制上面的 Markdown。GIF 和 README.md 放在同一目录。",
+                "Copy the line above. Save the GIF next to README.md.",
+              ),
+        );
+      }
+    }
+    $("copy").onclick = () => copy(markdown());
+    $("copyActual").onclick = () => copy(markdown(), true);
+    $("snippet").onclick = (e) => e.target.select();
+    // Share only an explicit text preset. Never put local file paths or image bytes in URLs.
+    $("share").onclick = () => {
+      if (!web || source || errorKey) return;
+      const url = new URL(location.href);
+      url.search = "";
+      url.hash = new URLSearchParams({
+        text: word.value.trim() || "Bloom",
+        mark: +$("mark").checked,
+        motion: names[mode],
+        palette: themes[1][tone].toLowerCase(),
+        power: $("power").value,
+        size: lite ? "small" : "standard",
+      }).toString();
+      copy(url.toString(), false, true);
+    };
+    function applyPreset(hash = "") {
+      if (busy) return;
+      fileSeq++;
+      source = null;
+      const p = new URLSearchParams(hash.replace(/^#/, ""));
+      word.value = (p.get("text") || "Bloom").slice(0, 20);
+      $("mark").checked = p.get("mark") !== "0";
+      mode = max(0, names.indexOf(p.get("motion")));
+      tone = max(0, themes[1].map((s) => s.toLowerCase()).indexOf(p.get("palette")));
+      $("power").value = clamp(parseInt(p.get("power"), 10) || 100, 20, 120);
+      power = +$("power").value / 100;
+      format(p.get("size") !== "standard");
+      refresh();
+    }
+    $("reset").onclick = () => applyPreset();
+    window.addEventListener("hashchange", () => {
+      if (box.open) box.close();
+      applyPreset(location.hash);
+    });
+    // Use a 3-second cycle. Round cumulative delays so the 15 fps version stays exactly 3 s.
+    async function encode(progress) {
+      const w = lite ? 400 : 640,
+        h = lite ? 225 : 360,
+        ticks = lite ? 45 : 60,
+        render = field(w, h),
+        writer = gifWriter(w, h, paletteOf(tone), 5);
+      for (let i = 0; i < ticks; i++) {
+        const pixels = render(points, mode, i / ticks, power);
+        if (lite)
+          for (let k = 0; k < pixels.length; k++) {
+            let v = pixels[k];
+            pixels[k] = v < 9 ? 2 * (v >> 1) + 1 : min(63, 3 * Math.round(v / 3));
+          }
+        writer.frame(pixels, Math.round(((i + 1) * 300) / ticks) - Math.round((i * 300) / ticks));
+        if (i % 3 === 2 && progress) {
+          progress(i + 1, ticks);
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      }
+      return writer.finish();
+    }
+    function setAppearance(dark) {
+      $("mock").classList.toggle("dark", dark);
+      $("appearance").textContent = dark ? say("切到浅色", "Light mode") : say("切到深色", "Dark mode");
+    }
+    $("appearance").onclick = () => setAppearance(!$("mock").classList.contains("dark"));
+    $("closePreview").onclick = () => box.close();
+    box.onclose = () => $("actual").removeAttribute("src");
+    function showPreview() {
+      $("actual").src = oldUrl;
+      $("actual").alt = label();
+      $("snippet").value = markdown();
+      $("meta").textContent = $("sizes").textContent + " · " + sizeText + " · 3 s";
+      $("modalMessage").textContent = say(
+        "将 GIF 与 README.md 放在同一个目录，粘贴上面的 Markdown。",
+        "Save the GIF next to README.md and paste the Markdown above.",
+      );
+      setAppearance($("mock").classList.contains("dark"));
+      box.showModal();
+    }
+    async function produce(preview) {
+      if (busy || errorKey) return;
+      if (!oldUrl) {
+        busy = true;
+        fileSeq++;
+        invalidate();
+        const controls = document.querySelectorAll("button,input");
+        controls.forEach((e) => (e.disabled = true));
+        try {
+          const gif = await encode((i, n) => {
+            $(preview ? "readmeLabel" : "exportLabel").textContent =
+              say("正在生成 ", "Rendering ") + Math.round((i / n) * 100) + "%";
+          });
+          oldUrl = URL.createObjectURL(gif);
+          sizeText = (gif.size / 1048576).toFixed(2) + " MiB";
+          for (const link of [$("down"), $("saveActual")]) {
+            link.href = oldUrl;
+            link.download = filename();
+          }
+          $("down").hidden = false;
+        } catch (err) {
+          note("生成失败，请尝试更简单的图标。", "Export failed. Try a simpler logo.");
+          console.error(err);
+          return;
+        } finally {
+          controls.forEach((e) => (e.disabled = false));
+          busy = false;
+          state();
+        }
+      }
+      if (preview) {
+        showPreview();
+        return;
+      }
+      $("down").click();
+      note("可把 " + filename() + " 放到 README.md 旁边。", "Put " + filename() + " next to README.md.");
+    }
+    $("export").onclick = () => produce(false);
+    $("readme").onclick = () => produce(true);
+    applyPreset(location.hash);
+    requestAnimationFrame(loop);
+  </script>
+</html>
